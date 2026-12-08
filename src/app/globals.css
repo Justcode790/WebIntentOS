@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: oklch(0.145 0.012 265);
+  --color-bg-subtle: oklch(0.18 0.014 265);
+  --color-surface: oklch(0.205 0.015 265);
+  --color-surface-hi: oklch(0.245 0.016 265);
+  --color-border: oklch(0.3 0.016 265);
+  --color-border-hi: oklch(0.38 0.02 265);
+
+  --color-fg: oklch(0.97 0.004 265);
+  --color-fg-muted: oklch(0.72 0.012 265);
+  --color-fg-subtle: oklch(0.56 0.014 265);
+
+  --color-brand: oklch(0.68 0.17 258);
+  --color-brand-hi: oklch(0.75 0.16 258);
+  --color-brand-dim: oklch(0.3 0.08 258);
+
+  --color-ok: oklch(0.72 0.16 155);
+  --color-ok-dim: oklch(0.3 0.07 155);
+  --color-warn: oklch(0.79 0.15 75);
+  --color-warn-dim: oklch(0.32 0.07 75);
+  --color-danger: oklch(0.65 0.2 25);
+  --color-danger-dim: oklch(0.32 0.1 25);
+  --color-info: oklch(0.72 0.13 230);
+  --color-info-dim: oklch(0.3 0.06 230);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+/*
+ * Light theme.
+ *
+ * `@theme` above emits the dark values on :root, so these overrides only need
+ * higher specificity to win. Every component references the same token names,
+ * which is why switching theme needs no component changes: the *meaning* of a
+ * token ("the colour of a danger badge's background") is stable, only its
+ * value moves.
+ *
+ * The `-dim` tokens invert their role: in dark mode they are deep, saturated
+ * backings behind bright text; in light mode they are pale tints behind dark
+ * text. Likewise `brand-hi` is *lighter* than `brand` in the dark theme and
+ * *darker* in the light one, because in both cases it has to stay legible
+ * against the page.
+ */
+:root[data-theme='light'] {
+  --color-bg: oklch(0.985 0.003 265);
+  --color-bg-subtle: oklch(0.965 0.005 265);
+  --color-surface: oklch(1 0 0);
+  --color-surface-hi: oklch(0.955 0.006 265);
+  --color-border: oklch(0.9 0.008 265);
+  --color-border-hi: oklch(0.83 0.012 265);
+
+  --color-fg: oklch(0.24 0.015 265);
+  --color-fg-muted: oklch(0.44 0.016 265);
+  --color-fg-subtle: oklch(0.56 0.014 265);
+
+  --color-brand: oklch(0.55 0.19 258);
+  --color-brand-hi: oklch(0.47 0.2 258);
+  --color-brand-dim: oklch(0.93 0.05 258);
+
+  --color-ok: oklch(0.52 0.14 155);
+  --color-ok-dim: oklch(0.94 0.05 155);
+  --color-warn: oklch(0.55 0.13 75);
+  --color-warn-dim: oklch(0.95 0.06 75);
+  --color-danger: oklch(0.55 0.21 25);
+  --color-danger-dim: oklch(0.95 0.05 25);
+  --color-info: oklch(0.52 0.13 230);
+  --color-info-dim: oklch(0.94 0.045 230);
+
+  /* The modal scrim has to be darker than the page, whichever way round. */
+  --scrim: oklch(0.3 0.02 265 / 0.35);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: dark;
+    --scrim: oklch(0 0 0 / 0.65);
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+  }
+  ::selection {
+    background-color: var(--color-brand-dim);
+    color: var(--color-fg);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 999px;
+    border: 3px solid var(--color-bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border-hi);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes io-pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-brand) 55%, transparent); }
+    70% { box-shadow: 0 0 0 10px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes io-fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes io-shimmer {
+    100% { transform: translateX(100%); }
+  }
+  .io-highlight {
+    animation: io-pulse-ring 1.4s ease-out 3;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+  .io-fade-up {
+    animation: io-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .io-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .io-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--color-surface-hi), transparent);
+    animation: io-shimmer 1.6s infinite;
+  }
+}

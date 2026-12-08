@@ -1,0 +1,58 @@
+# Render blueprint for IntentOS.
+#
+# Why Render and not Vercel: the executor publishes execution events to an
+# in-process pub/sub bus (src/lib/executor/bus.ts) that the SSE route
+# subscribes to. On a serverless platform the POST that runs the workflow and
+# the GET holding the SSE stream are separate invocations on separate
+# instances, so the stream would never see the events and the console would sit
+# still until the page was refreshed. One long-lived Node process makes the
+# live step-by-step execution work exactly as it does locally.
+#
+# Deploy: push this repo to GitHub, then on Render choose
+# New -> Blueprint -> pick the repo. Set the two secret values when prompted.
+
+services:
+  - type: web
+    name: intentos
+    runtime: node
+    plan: free
+    region: singapore # closest free region to an India-based demo
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /login
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # ---- Database: MongoDB Atlas M0 (free). Paste the SRV string. ----
+      # Atlas -> Network Access must allow 0.0.0.0/0, because a free Render
+      # service has no static outbound IP to allowlist.
+      - key: MONGODB_URI
+        sync: false # prompted on deploy, never stored in git
+      - key: MONGODB_DB_NAME
+        value: intentos
+
+      # ---- Auth.js ----
+      # Generate once with:  npx auth secret
+      - key: AUTH_SECRET
+        sync: false
+      # Render terminates TLS in front of the app, so Auth.js has to be told
+      # to trust the forwarded host rather than inferring http://localhost.
+      - key: AUTH_TRUST_HOST
+        value: "true"
+
+      # ---- AI provider ----
+      # Ollama is a local runtime; there is none on this host and the free
+      # instance could not hold a model anyway. The deterministic planner is
+      # a first-class provider, not a stub, so the deployed app is complete.
+      # To demo the LLM path instead, see DEPLOYMENT.md ("Using Ollama with
+      # the deployed app").
+      - key: AI_PROVIDER
+        value: mock
+      - key: AI_FALLBACK_TO_MOCK
+        value: "true"
+
+      - key: SEED_DEFAULT_PASSWORD
+        sync: false
