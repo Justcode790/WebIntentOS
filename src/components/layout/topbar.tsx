@@ -55,7 +55,13 @@ export function Topbar({ name, role, refundLimit }: { name: string; role: Role; 
 
       <ThemeToggle />
 
-      <Button size="icon-sm" variant="ghost" title="Sign out" onClick={() => signOut({ callbackUrl: '/login' })}>
+      <Button size="icon-sm" variant="ghost" title="Sign out" onClick={() =>
+          // Absolute URL on purpose. Given a relative one, Auth.js resolves it
+          // server-side against the host it thinks it is running on - behind
+          // Render's proxy that came out as https://0.0.0.0:10000/login, a dead
+          // address. The browser already knows the public origin, so use it.
+          signOut({ callbackUrl: `${window.location.origin}/login` })
+        }>
         <LogOut />
       </Button>
     </header>

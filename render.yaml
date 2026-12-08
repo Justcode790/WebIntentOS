@@ -48,6 +48,12 @@ services:
       # to trust the forwarded host rather than inferring http://localhost.
       - key: AUTH_TRUST_HOST
         value: "true"
+      # Pin the public origin. trustHost alone was not enough behind Render's
+      # proxy - Auth.js resolved a relative redirect against the bind address
+      # and produced https://0.0.0.0:10000. Set this to your service URL once
+      # Render has assigned it, e.g. https://intentos-8zdk.onrender.com
+      - key: AUTH_URL
+        sync: false
 
       # ---- AI provider ----
       # Ollama is a local runtime; there is none on this host and the free
