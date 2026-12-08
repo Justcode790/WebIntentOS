@@ -18,7 +18,13 @@ services:
     plan: free
     region: singapore # closest free region to an India-based demo
     branch: main
-    buildCommand: npm ci && npm run build
+    # --include=dev is required, not optional. Render sets NODE_ENV=production
+    # for a node service, and under that npm ci omits devDependencies - which
+    # is where tailwindcss, @tailwindcss/postcss and typescript live. Without
+    # them PostCSS cannot process src/app/globals.css and the build dies with
+    # an import trace pointing at layout.tsx. NODE_ENV stays production because
+    # the running server needs it (Mongoose autoIndex off, React prod build).
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /login
     autoDeployTrigger: commit
