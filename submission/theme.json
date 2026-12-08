@@ -1,0 +1,11 @@
+{
+  "name": "IntentOS Submission",
+  "headFontFace": "Cambria",
+  "bodyFontFace": "Calibri",
+  "colors": {
+    "dk1": "0B1437", "lt1": "FFFFFF", "dk2": "1E2761", "lt2": "EEF2FB",
+    "accent1": "2563EB", "accent2": "0E7490", "accent3": "DC2626",
+    "accent4": "D97706", "accent5": "059669", "accent6": "64748B",
+    "hlink": "2563EB", "folHlink": "0E7490"
+  }
+}

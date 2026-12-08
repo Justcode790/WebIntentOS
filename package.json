@@ -36,6 +36,7 @@
     "mongoose": "^9.13.2",
     "next": "^16.5.0",
     "next-auth": "^5.0.0-beta.32",
+    "pptxgenjs": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3",
