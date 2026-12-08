@@ -25,6 +25,7 @@ never writes queries, never runs code and never decides what you are allowed to 
 ## Table of contents
 
 - [Running it](#running-it)
+- [Deployment](#deployment)
 - [Demo accounts](#demo-accounts)
 - [The three demo use cases](#the-three-demo-use-cases)
 - [Architecture](#architecture)
@@ -92,13 +93,57 @@ the URI.
 
 ```bash
 ollama serve
-ollama pull qwen2.5:7b-instruct
+ollama pull qwen3:4b
 ```
 
-then set `AI_PROVIDER="ollama"` in `.env.local` and restart. Settings → AI planner
-shows which provider is answering and whether it is reachable. If Ollama is down or
-returns an unusable plan, the system falls back to the deterministic planner
-(`AI_FALLBACK_TO_MOCK="true"`) rather than failing your request.
+then set `AI_PROVIDER="ollama"` and `OLLAMA_MODEL="qwen3:4b"` in `.env.local` and
+restart. Settings → AI planner shows which provider is answering and whether it is
+reachable. If Ollama is down or returns an unusable plan, the system falls back to
+the deterministic planner (`AI_FALLBACK_TO_MOCK="true"`) rather than failing your
+request.
+
+To check the LLM path for real — live model, real action catalogue, real plan
+compiler, no fallback — run:
+
+```bash
+npm run ai:check
+```
+
+Measured with `qwen3:4b` on CPU, **2 of the 3 demo prompts produced a
+compiler-valid plan**, taking **59 s** and **165 s**. The architecture works with a
+small local model; it is simply too slow to demo at that speed, which is why
+`AI_PROVIDER="mock"` is the default. The third prompt was rejected by the compiler
+(the model overshot the 400-character rationale cap) and the request still
+succeeded via the fallback — the designed behaviour.
+
+---
+
+## Deployment
+
+**[DEPLOYMENT.md](DEPLOYMENT.md)** has the full walkthrough — what to run, where it
+goes, and what each setting is for. The short version:
+
+| | |
+|---|---|
+| Host | **Render** free web service (`render.yaml` is a ready blueprint) |
+| Database | **MongoDB Atlas** M0 free tier |
+| Planner | `AI_PROVIDER=mock` — Ollama is a local runtime and does not exist on a host |
+| Before first boot | `npm run seed` against Atlas, or at minimum `npm run db:indexes` |
+
+Two things are worth knowing before you pick a host:
+
+- **It needs one long-lived Node process, not serverless.** The executor publishes
+  execution events to an in-process bus that the SSE route subscribes to. On
+  Vercel the `execute` POST and the SSE `GET` are separate invocations on
+  separate instances, so the live step-by-step console would stay frozen until
+  a refresh. Durability is unaffected — every event is persisted and replayable
+  — but the live stream needs both halves in the same process.
+- **Indexes must be built explicitly.** `connectDB` sets Mongoose
+  `autoIndex: false` when `NODE_ENV=production`, so a deployed server never
+  creates them. `Payment.uniq_refund_idempotency` is not a performance index —
+  it is the storage-layer guard that rejects a duplicate refund when two retries
+  race. `npm run db:indexes` builds every index and then verifies the five that
+  carry correctness guarantees, failing loudly if any is missing.
 
 ---
 
@@ -439,10 +484,13 @@ order #4471.
 ## Scripts
 
 ```bash
-npm run dev          # development server
+npm run dev          # development server (frontend + backend, one process)
 npm run build        # production build
 npm run start        # serve the production build
+npm run start:prod   # serve it bound to 0.0.0.0, for a container or Render
 npm run seed         # (re)create the demo database — destructive, by design
+npm run db:indexes   # build + verify indexes only; required after a production deploy
+npm run ai:check     # drive the live Ollama model through the real plan compiler
 npm run test         # Vitest, against a separate `intentos_test` database
 npm run test:watch
 npm run typecheck    # tsc --noEmit

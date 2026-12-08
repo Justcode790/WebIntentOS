@@ -13,3 +13,9 @@ next-env.d.ts
 npm-debug.log*
 coverage/
 .vercel
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Local MongoDB data, if you point mongod at the project drive
+.mongo-data*/
